@@ -64,6 +64,47 @@ export interface ProjectStep {
   detail: string;
 }
 
+export interface TimelineScene {
+  id: string;
+  title: string;
+  start: number;
+  end: number;
+  unitIds: string[];
+}
+
+export interface TimelineVoiceSegment {
+  id: string;
+  start: number;
+  end: number;
+  text: string;
+  audioD: number;
+}
+
+export interface TimelineCaption {
+  text: string;
+  start: number;
+  end: number;
+}
+
+export interface TimelineMediaItem {
+  role: string;
+  kind: 'image' | 'audio' | 'video' | 'file';
+  file: string | null;
+  rel: string | null;
+  url: string | null;
+  overlay: boolean;
+  sceneId: string | null;
+}
+
+export interface TimelineSnapshot {
+  duration: number;
+  scenes: TimelineScene[];
+  voiceSegments: TimelineVoiceSegment[];
+  captions: TimelineCaption[];
+  audio: { voice: TimelineMediaItem | null; music: TimelineMediaItem | null };
+  media: TimelineMediaItem[];
+}
+
 export interface ProjectFiles {
   video: string | null;
   cover4x3: string | null;
@@ -127,6 +168,25 @@ export function projectFiles(id: string): Promise<ProjectFiles> {
 
 export function getProjectSteps(id: string): Promise<ProjectStep[]> {
   return getList<ProjectStep>(endpoints.projects.steps(id));
+}
+
+function resolveMedia(m: TimelineMediaItem): TimelineMediaItem {
+  return { ...m, url: m.url ? resolveAssetUrl(m.url) : null };
+}
+
+export async function getProjectTimeline(id: string): Promise<TimelineSnapshot> {
+  const snap = await getJson<TimelineSnapshot>(endpoints.projects.timeline(id));
+  return {
+    ...snap,
+    scenes: snap.scenes,
+    voiceSegments: snap.voiceSegments,
+    captions: snap.captions,
+    audio: {
+      voice: snap.audio.voice ? resolveMedia(snap.audio.voice) : null,
+      music: snap.audio.music ? resolveMedia(snap.audio.music) : null,
+    },
+    media: snap.media.map(resolveMedia),
+  };
 }
 
 export function getPublish(id: string): Promise<ProjectPublish | null> {

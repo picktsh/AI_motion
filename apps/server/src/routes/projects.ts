@@ -18,6 +18,7 @@ import {
   saveProjectCover,
   updateProjectText,
   projectSteps,
+  projectTimeline,
   deleteProjectAsset,
 } from '../services/projects.js';
 import { badRequest, notFound } from '../core/errors.js';
@@ -81,6 +82,10 @@ export function registerProjects(app: FastifyInstance, prefix: string): void {
 
   app.get<{ Params: { id: string } }>(`${prefix}/projects/:id/steps`, async (request) =>
     list(projectSteps(request.params.id)),
+  );
+
+  app.get<{ Params: { id: string } }>(`${prefix}/projects/:id/timeline`, async (request) =>
+    ok(projectTimeline(request.params.id)),
   );
 
   app.get<{ Params: { id: string }; Querystring: { offset?: string } }>(

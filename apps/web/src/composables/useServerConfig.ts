@@ -5,7 +5,18 @@ import { reactive } from 'vue';
 
 const STORAGE_KEY = 'ams-server-config';
 const API_PREFIX = '/api/v1';
-const DEFAULT_ORIGIN = 'http://127.0.0.1:5599';
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+
+function loopbackHost(): boolean {
+  return LOOPBACK_HOSTS.has(window.location.hostname);
+}
+
+/** 默认后端基址：回环环境走 127.0.0.1；非回环（局域网手机访问）跟随当前页面主机名，端口固定 5599。 */
+function defaultOrigin(): string {
+  const host = window.location.hostname;
+  if (!loopbackHost() && host) return `http://${host}:5599`;
+  return 'http://127.0.0.1:5599';
+}
 
 export interface ServerConfig {
   /** 后端基址，含协议与端口；空串表示走相对前缀（仅开发代理兜底）。 */
@@ -17,13 +28,13 @@ export interface ServerConfig {
 }
 
 function load(): ServerConfig {
-  const fallback: ServerConfig = { origin: DEFAULT_ORIGIN, accessKey: '', saved: false };
+  const fallback: ServerConfig = { origin: defaultOrigin(), accessKey: '', saved: false };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<ServerConfig>;
     return {
-      origin: typeof parsed.origin === 'string' ? parsed.origin : DEFAULT_ORIGIN,
+      origin: typeof parsed.origin === 'string' ? parsed.origin : defaultOrigin(),
       accessKey: typeof parsed.accessKey === 'string' ? parsed.accessKey : '',
       saved: parsed.saved === true,
     };
@@ -45,7 +56,7 @@ function persist(): void {
 /** 规范化地址：去尾斜杠、缺协议补 http；空值回默认本机。 */
 export function normalizeOrigin(raw: string): string {
   let v = raw.trim().replace(/\/+$/, '');
-  if (!v) return DEFAULT_ORIGIN;
+  if (!v) return defaultOrigin();
   if (!/^https?:\/\//i.test(v)) v = `http://${v}`;
   return v;
 }
@@ -118,7 +129,7 @@ export function useServerConfig() {
   }
 
   function reset(): void {
-    state.origin = DEFAULT_ORIGIN;
+    state.origin = defaultOrigin();
     state.accessKey = '';
     state.saved = false;
     persist();
@@ -127,7 +138,7 @@ export function useServerConfig() {
   return {
     state,
     apiPrefix: API_PREFIX,
-    defaultOrigin: DEFAULT_ORIGIN,
+    defaultOrigin,
     save,
     reset,
     baseUrl,

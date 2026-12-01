@@ -11,7 +11,7 @@ const router = useRouter();
 const message = useMessage();
 const { state, save, defaultOrigin } = useServerConfig();
 
-const origin = ref(state.origin || defaultOrigin);
+const origin = ref(state.origin || defaultOrigin());
 const accessKey = ref(state.accessKey);
 const testing = ref(false);
 const originError = ref(false);

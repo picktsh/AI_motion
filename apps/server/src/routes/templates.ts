@@ -4,6 +4,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { listTemplates, getTemplate } from '../services/templates.js';
+import type { TemplateSummary } from '../services/templates.js';
+import { listProjects } from '../services/projects.js';
+import { ensurePoster } from '../services/poster.js';
+import { config } from '../config.js';
+import { ROOT } from '../infra/paths.js';
 import { importMotionPackage, readLockStatus, removeImportedTemplate } from '../services/templateImport.js';
 import { getCatalog } from '../services/templateCatalog.js';
 import { badRequest, notFound } from '../core/errors.js';
@@ -31,6 +36,9 @@ const templateSummary: JsonSchema = {
     license: { type: ['string', 'null'] },
     network: { type: ['boolean', 'null'] },
     inPlace: { type: 'boolean' },
+    templateId: { type: ['integer', 'null'] },
+    sourceRepo: { type: ['string', 'null'] },
+    posterUrl: { type: ['string', 'null'], description: '本地模板无演示素材时，用该模板最近一次成片的抽帧封面' },
   },
 };
 
@@ -163,6 +171,27 @@ const catalogItem: JsonSchema = {
   },
 };
 
+/**
+ * 本地模板包里没有演示视频/封面图，卡片封面退而用「这个模板最近一次成片的抽帧」。
+ * 抽帧走 studio/.cache/posters 缓存，同一成片只抽一次。
+ */
+async function withTemplateCovers(items: TemplateSummary[]): Promise<TemplateSummary[]> {
+  const latest = new Map<string, { id: string; createdAt: string; artifactRel: string }>();
+  for (const p of listProjects()) {
+    if (!p.artifactRel) continue;
+    const prev = latest.get(p.templateId);
+    if (!prev || p.createdAt > prev.createdAt) {
+      latest.set(p.templateId, { id: p.id, createdAt: p.createdAt, artifactRel: p.artifactRel });
+    }
+  }
+  return Promise.all(items.map(async (t) => {
+    const hit = latest.get(t.id) ?? latest.get(t.slug);
+    const poster = hit ? await ensurePoster(path.join(ROOT, hit.artifactRel), `project-${hit.id}`) : null;
+    const posterUrl = poster ? `${config.apiPrefix}/assets?path=${encodeURIComponent(poster.rel)}` : null;
+    return { ...t, posterUrl };
+  }));
+}
+
 export function registerTemplates(app: FastifyInstance, prefix: string): void {
   app.get(`${prefix}/templates`, {
     schema: {
@@ -170,7 +199,10 @@ export function registerTemplates(app: FastifyInstance, prefix: string): void {
       summary: '模板卡片列表',
       response: { 200: listEnvelope(templateSummary), ...errorStatuses },
     },
-  }, () => list(listTemplates()));
+  }, async () => {
+    const items = listTemplates();
+    return list(await withTemplateCovers(items));
+  });
 
   app.get(`${prefix}/templates/catalog`, {
     schema: {

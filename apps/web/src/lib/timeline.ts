@@ -54,3 +54,10 @@ export function formatTimecode(t: number): string {
   const s = v - m * 60;
   return `${String(m).padStart(2, '0')}:${s.toFixed(1).padStart(4, '0')}`;
 }
+
+/** 时长展示：整秒不带小数，否则保留 1 位；非正数回退为 0。 */
+export function formatSeconds(v: number | null | undefined): string {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return '0';
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}

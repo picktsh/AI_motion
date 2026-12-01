@@ -24,6 +24,8 @@ export interface TemplateSummary {
   contentProtection: string | null;
   paidCloud: boolean;
   cloudOrigin: string | null;
+  /** 本地模板无演示素材，后端用「该模板最近一次成片的抽帧」当封面。 */
+  posterUrl?: string | null;
 }
 
 export interface FileNode {

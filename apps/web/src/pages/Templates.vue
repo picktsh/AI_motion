@@ -24,7 +24,7 @@ import {
 } from '../api/templates';
 import { useFetch } from '../composables/useFetch';
 import { onDomain } from '../api/events';
-import { useServerConfig } from '../composables/useServerConfig';
+import { resolveAssetUrl, useServerConfig } from '../composables/useServerConfig';
 import PathCopy from '../components/data/PathCopy.vue';
 import PromptCopyBlock from '../components/data/PromptCopyBlock.vue';
 import type {
@@ -261,12 +261,14 @@ function networkTag(network: boolean | null) {
 }
 
 function coverOf(t: TemplateSummary): string | null {
+  // 模板中心海报是官方宣传图，优先；没有就用「这个模板最近一次成片的抽帧」兜底。
   const byRepo = t.sourceRepo ? catalogByRepo.value.get(t.sourceRepo)?.poster : null;
   if (byRepo) return byRepo;
   if (typeof t.templateId === 'number') {
-    return catalogItems.value.find((i) => i.templateId === t.templateId)?.poster ?? null;
+    const byId = catalogItems.value.find((i) => i.templateId === t.templateId)?.poster;
+    if (byId) return byId;
   }
-  return null;
+  return resolveAssetUrl(t.posterUrl);
 }
 
 function typeLabel(t: string | null): string {
@@ -481,8 +483,9 @@ const catSummary = computed(() => {
                 referrerpolicy="no-referrer"
                 class="w-full h-full object-cover block"
               />
-              <div v-else class="flex items-center justify-center h-full text-4xl font-bold text-brand bg-brand-soft">
-                {{ t.name.slice(0, 1) }}
+              <div v-else class="flex flex-col items-center justify-center gap-1 h-full px-4 bg-gradient-to-br from-brand-soft to-divider">
+                <span class="text-2xl font-bold text-brand opacity-70">{{ t.name.slice(0, 1) }}</span>
+                <span class="m-0 text-xs leading-4 text-center text-ink-3 line-clamp-2">{{ t.name }}</span>
               </div>
               <div class="absolute left-2 top-2 flex gap-1 flex-wrap">
                 <NTag v-if="isBroken(t)" type="error" size="small" :bordered="false" class="flex-none w-fit">需重新下载</NTag>
@@ -581,8 +584,9 @@ const catSummary = computed(() => {
                   class="w-full h-full block"
                   :class="item.orientation === 'portrait' ? 'object-contain bg-black' : 'object-cover'"
                 />
-                <div v-else class="flex items-center justify-center h-full text-4xl font-bold text-brand bg-brand-soft">
-                  {{ item.name.slice(0, 1) }}
+                <div v-else class="flex flex-col items-center justify-center gap-1 h-full px-4 bg-gradient-to-br from-brand-soft to-divider">
+                  <span class="text-2xl font-bold text-brand opacity-70">{{ item.name.slice(0, 1) }}</span>
+                  <span class="m-0 text-xs leading-4 text-center text-ink-3 line-clamp-2">{{ item.name }}</span>
                 </div>
                 <span class="absolute right-2 top-2 px-2 py-1 text-xs rounded-control text-ink bg-panel shadow-card">
                   {{ item.ratio || (item.orientation === 'portrait' ? '9:16' : '16:9') }}

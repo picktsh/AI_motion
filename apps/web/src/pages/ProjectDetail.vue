@@ -14,6 +14,7 @@ import {
   listProjectAssets,
   saveProjectText,
   getProjectSteps,
+  getProjectTimeline,
   deleteProjectAsset,
   type Project,
   type ProjectCredits,
@@ -21,12 +22,14 @@ import {
   type StudioConfig,
   type ProjectAsset,
   type ProjectStep,
+  type TimelineSnapshot,
 } from '../api/projects';
 import { listSamples } from '../api/tts';
 import { assetUrl } from '../api/assets';
 import { onDomain } from '../api/events';
 import type { Sample } from '../shared/types';
 import SamplePlayer from '../components/media/SamplePlayer.vue';
+import ProjectTimeline from '../components/media/ProjectTimeline.vue';
 import PromptCopyBlock from '../components/data/PromptCopyBlock.vue';
 import { claimExclusive, releaseExclusive } from '../composables/useExclusivePlayer';
 
@@ -43,6 +46,9 @@ const voicePreference = ref<string | null>(null);
 const assets = ref<ProjectAsset[]>([]);
 const samples = ref<Sample[]>([]);
 const steps = ref<ProjectStep[]>([]);
+const timeline = ref<TimelineSnapshot | null>(null);
+const masterTime = ref(0);
+const videoEl = ref<HTMLVideoElement | null>(null);
 const loading = ref(true);
 const busy = ref('');
 const voiceBusy = ref(false);
@@ -87,7 +93,7 @@ const projectDirRel = computed(() => `studio/projects/${project.value?.id ?? id.
 async function refresh() {
   loading.value = true;
   try {
-    const [p, f, c, cfg, assetList, sampleList, stepList] = await Promise.all([
+    const [p, f, c, cfg, assetList, sampleList, stepList, timelineSnap] = await Promise.all([
       getProject(id.value),
       projectFiles(id.value),
       getProjectCredits(id.value).catch(() => null),
@@ -95,6 +101,7 @@ async function refresh() {
       listProjectAssets(id.value).catch(() => []),
       listSamples().catch(() => []),
       getProjectSteps(id.value).catch(() => []),
+      getProjectTimeline(id.value).catch(() => null),
     ]);
     project.value = p;
     files.value = f;
@@ -104,6 +111,7 @@ async function refresh() {
     assets.value = assetList;
     samples.value = sampleList;
     steps.value = stepList;
+    timeline.value = timelineSnap;
     editName.value = p.name;
     editScript.value = p.scriptText ?? '';
     if (!p.quote && !autoQuoted) {
@@ -218,6 +226,21 @@ async function saveVoice() {
   } finally {
     voiceBusy.value = false;
   }
+}
+
+/** 时间轴点击定位：成片在则跳转到对应时刻并播放；未出片只刷新播放头位置提示。 */
+function seekTo(time: number) {
+  if (!videoEl.value) {
+    message.info('成片还没生成，暂不支持定位');
+    return;
+  }
+  videoEl.value.currentTime = time;
+  masterTime.value = time;
+  void videoEl.value.play().catch(() => undefined);
+}
+
+function onVideoTime() {
+  if (videoEl.value) masterTime.value = videoEl.value.currentTime;
 }
 
 async function removeAsset(a: ProjectAsset) {
@@ -498,6 +521,28 @@ const runPrompt = computed(() => [
           </div>
         </NCard>
 
+        <NCard v-if="timeline">
+          <template #header>
+            <div class="min-w-0">
+              <h2 class="m-0 text-base font-semibold text-ink truncate">总时间轴</h2>
+              <p class="m-0 mt-1 text-xs text-ink-2">场景 / 配音 / 字幕 / BGM / 素材按成片时间排开；只读，点击片段定位成片</p>
+            </div>
+          </template>
+          <ProjectTimeline :snapshot="timeline" :current-time="masterTime" @seek="seekTo">
+            <video
+              v-if="project.videoUrl"
+              ref="videoEl"
+              class="w-full rounded-control bg-black"
+              :src="project.videoUrl"
+              preload="metadata"
+              controls
+              playsinline
+              @timeupdate="onVideoTime"
+              @loadedmetadata="onVideoTime"
+            />
+          </ProjectTimeline>
+        </NCard>
+
         <NCard v-if="isCloud && project.quote">
           <template #header>
             <div class="min-w-0">
@@ -577,11 +622,10 @@ const runPrompt = computed(() => [
           <template #header>
             <div class="min-w-0">
               <h2 class="m-0 text-base font-semibold text-ink truncate">成片</h2>
-              <p class="m-0 mt-1 text-xs text-ink-2">生成产物已回填；发布配置请到作品页</p>
+              <p class="m-0 mt-1 text-xs text-ink-2">预览与定位见上方总时间轴；发布配置请到作品页</p>
             </div>
           </template>
-          <video class="w-full rounded-control bg-black" :src="project.videoUrl" controls playsinline />
-          <div v-if="files?.video" class="mt-2 text-xs text-ink-3 font-mono break-all">{{ files.video }}</div>
+          <div v-if="files?.video" class="text-xs text-ink-3 font-mono break-all">{{ files.video }}</div>
         </NCard>
       </div>
     </NSpin>

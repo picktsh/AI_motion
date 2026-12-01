@@ -1111,6 +1111,207 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/templates/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 模板来源锁定清单：导入登记与磁盘核对结果（ok / missing / changed） */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/templates/{id}": {
         parameters: {
             query?: never;
@@ -1364,7 +1565,195 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /** 清理本地导入的模板目录（被项目引用时 409） */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 条目标识 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2254,6 +2643,1684 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/works": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 作品清单：已出成片项目，含发布配置与封面状态 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                items: ({
+                                    id?: string;
+                                    name?: string;
+                                    templateName?: string;
+                                    createdAt?: string;
+                                    duration?: number;
+                                    artifactRel?: string;
+                                    videoUrl?: string | null;
+                                    status?: string;
+                                    publishReady?: boolean;
+                                    publish?: {
+                                        [key: string]: unknown;
+                                    } | null;
+                                    cover?: {
+                                        [key: string]: unknown;
+                                    };
+                                } & {
+                                    [key: string]: unknown;
+                                })[];
+                                meta: {
+                                    /** @description 条目总数 */
+                                    total: number;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bgm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BGM 公共库扫描（studio/assets/bgm） */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                items: ({
+                                    name?: string;
+                                    rel?: string;
+                                    size?: number;
+                                    url?: string;
+                                    license?: string | null;
+                                } & {
+                                    [key: string]: unknown;
+                                })[];
+                                meta: {
+                                    /** @description 条目总数 */
+                                    total: number;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{id}/bgm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 选用 BGM：复制进项目 input/assets 并回写 user.json media.music */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 条目标识 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        mode?: "file" | "none";
+                        rel?: string;
+                        license?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/about/roadmap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 阶段路线图（解析 docs/roadmap.md，文档即单一来源） */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 全局检索：项目 / 模板 / 素材 */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 关键词 */
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** AI 提供商列表（Key 只回掩码） */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/providers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 保存提供商 baseUrl / 模型 / Key（只落本地 config/ai.json） */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        baseUrl?: string;
+                        model?: string;
+                        apiKey?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** OpenAI 兼容 chat 代理（消耗用户本人额度） */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        providerId: string;
+                        messages: {
+                            [key: string]: unknown;
+                        }[];
+                        maxTokens?: number;
+                        temperature?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects": {
         parameters: {
             query?: never;
@@ -2719,6 +4786,41 @@ export interface paths {
         trace?: never;
     };
     "/projects/{id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{id}/timeline": {
         parameters: {
             query?: never;
             header?: never;
@@ -4374,6 +6476,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/{id}": {
         parameters: {
             query?: never;
@@ -5820,6 +7955,262 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 运行配置只读视图（监听、鉴权、白名单与任务限额） */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 true
+                             * @enum {boolean}
+                             */
+                            ok: true;
+                            data: {
+                                service: string;
+                                version: string;
+                                /** @description 接口协议版本，前端运行时比对 */
+                                protocol: string;
+                                origin: string;
+                                loopbackOnly: boolean;
+                                /** @description 读取到的本地配置文件路径 */
+                                configFile: string | null;
+                                auth: {
+                                    enabled?: boolean;
+                                    keyCount?: number;
+                                    /** @description 仅单把密钥时给长度，多把时为 null */
+                                    keyLength?: number | null;
+                                    header?: string;
+                                    note?: string;
+                                } & {
+                                    [key: string]: unknown;
+                                };
+                                items: ({
+                                    key: string;
+                                    label: string;
+                                    /** @description 当前生效值（密钥只给长度） */
+                                    value: string;
+                                    /**
+                                     * @description 当前值来源
+                                     * @enum {string}
+                                     */
+                                    source: "env" | "file" | "default";
+                                    /** @description 对应环境变量名或配置字段 */
+                                    origin: string | null;
+                                    /** @description 内置缺省值 */
+                                    fallback: string | null;
+                                    note?: string | null;
+                                } & {
+                                    [key: string]: unknown;
+                                })[];
+                                paths: {
+                                    root?: string;
+                                    read?: string[];
+                                    write?: string[];
+                                    watch?: string[];
+                                } & {
+                                    [key: string]: unknown;
+                                };
+                                textLimits: {
+                                    readBytes?: number;
+                                    writeBytes?: number;
+                                    extensions?: string[];
+                                } & {
+                                    [key: string]: unknown;
+                                };
+                                jobs: {
+                                    [key: string]: unknown;
+                                };
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description 统一错误包络 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description 恒为 false
+                             * @enum {boolean}
+                             */
+                            ok: false;
+                            error: {
+                                /** @description 机器可读错误码 */
+                                code: string;
+                                /** @description 可读错误信息 */
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                } | null;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
                 };
             };
         };

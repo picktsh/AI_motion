@@ -156,7 +156,7 @@ function reloadAll(): void {
 /* ---------- 后端连接配置（与看门页同一来源，可查看可修改） ---------- */
 const message = useMessage();
 const { state, save, reset, defaultOrigin } = useServerConfig();
-const origin = ref(state.origin || defaultOrigin);
+const origin = ref(state.origin || defaultOrigin());
 const accessKey = ref(state.accessKey);
 const testing = ref(false);
 const originError = ref(false);
@@ -185,7 +185,7 @@ function saveConnection(): void {
 
 function resetConnection(): void {
   reset();
-  origin.value = defaultOrigin;
+  origin.value = defaultOrigin();
   accessKey.value = '';
   originError.value = false;
   message.success('已恢复默认本机地址');

@@ -24,6 +24,7 @@ apps/web/dist/
 studio/bgm/
 studio/templates-cache/
 studio/templates/
+studio/.cache/
 studio/tts/samples/*.mp3
 studio/tts/segments/*.mp3
 studio/tts/segments/*.vtt

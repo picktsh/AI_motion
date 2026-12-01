@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { NButton, NTag, NSpin, NCard, NEmpty } from 'naive-ui';
 import { listProjects, type Project } from '../api/projects';
 import { onDomain } from '../api/events';
+import { formatSeconds } from '../lib/timeline';
 
 const router = useRouter();
 const items = ref<Project[]>([]);
@@ -83,7 +84,7 @@ onUnmounted(() => {
             <div class="min-w-0">
               <div class="font-semibold text-ink truncate">{{ p.name }}</div>
               <div class="mt-1 text-xs text-ink-3 truncate">
-                {{ p.templateName }} · {{ new Date(p.createdAt).toLocaleString() }} · {{ p.duration }}s
+                {{ p.templateName }} · {{ new Date(p.createdAt).toLocaleString() }} · {{ formatSeconds(p.duration) }}s
               </div>
             </div>
             <NTag :type="statusType[p.status]" size="small" :bordered="false" class="flex-none">

@@ -12,7 +12,9 @@ import {
 import { listWorks, type WorkItem } from '../api/works';
 import { onDomain } from '../api/events';
 import { assetUrl } from '../api/client';
+import { resolveAssetUrl } from '../composables/useServerConfig';
 import { endpoints } from '../api/endpoints';
+import { formatSeconds } from '../lib/timeline';
 import PromptCopyBlock from '../components/data/PromptCopyBlock.vue';
 
 const router = useRouter();
@@ -160,7 +162,8 @@ async function copyText() {
         <div v-for="p in works" :key="p.id" class="card overflow-hidden flex flex-col">
           <video
             class="w-full aspect-video bg-black object-contain"
-            :src="p.videoUrl ?? ''"
+            :src="resolveAssetUrl(p.videoUrl) ?? ''"
+            :poster="resolveAssetUrl(p.posterUrl) ?? undefined"
             preload="metadata"
             controls
             playsinline
@@ -168,7 +171,7 @@ async function copyText() {
           <div class="p-4 flex flex-col gap-2 flex-1">
             <div class="font-semibold text-ink truncate">{{ p.name }}</div>
             <div class="text-xs text-ink-3 truncate">
-              {{ p.templateName }} · {{ new Date(p.createdAt).toLocaleString() }} · {{ p.duration }}s
+              {{ p.templateName }} · {{ new Date(p.createdAt).toLocaleString() }} · {{ formatSeconds(p.duration) }}s
             </div>
             <div class="mt-auto flex items-center gap-2 pt-2">
               <NButton type="primary" @click="openPublish(p)">发布配置</NButton>

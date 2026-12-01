@@ -33,6 +33,22 @@ function assetUrl(rel: string): string {
   return `${config.apiPrefix}/assets?path=${encodeURIComponent(rel)}`;
 }
 
+/**
+ * 台账里的 duration 是建项目时从模板示例抄来的规划值（常见 8s），跟实际成片对不上。
+ * 只要 input 下有真实入参，就按 user.json.duration / voice.json.duration_s 回读，精确到 0.1s。
+ * readJsonSafe 声明在文件下方，函数声明有提升，这里可直接调用。
+ */
+function deriveDuration(p: Project): number | null {
+  const inputDir = path.join(projectDir(p.id), 'input');
+  const userJson = readJsonSafe(path.join(inputDir, 'user.json'));
+  const voiceJson = readJsonSafe(path.join(inputDir, 'voice.json'));
+  const fromUser = Number(userJson?.duration);
+  const fromVoice = Number(voiceJson?.duration_s);
+  const real = [fromUser, fromVoice].find((n) => Number.isFinite(n) && n > 0);
+  if (!real) return null;
+  return Math.round(real * 10) / 10;
+}
+
 function hydrate(p: Project): Project {
   // 服务重启后 running 状态可能悬空：任务不在内存里就按失败回落，允许重跑。
   if (p.status === 'running' && (!p.jobId || !getJob(p.jobId))) {
@@ -46,6 +62,7 @@ function hydrate(p: Project): Project {
   return {
     ...p,
     scriptText,
+    duration: deriveDuration(p) ?? p.duration,
     videoUrl: p.artifactRel && fs.existsSync(path.join(ROOT, p.artifactRel)) ? assetUrl(p.artifactRel) : null,
   };
 }
@@ -764,4 +781,167 @@ export function projectSteps(id: string): ProjectStep[] {
       detail: artifactOk ? path.basename(p.artifactRel ?? '') : 'output 下还没有成片产物',
     },
   ];
+}
+
+/* ---------- 项目总时间轴快照：只读派生，场景 / 配音 / 字幕 / BGM / 素材五轨，不写回 ---------- */
+
+export interface TimelineScene {
+  id: string;
+  title: string;
+  start: number;
+  end: number;
+  unitIds: string[];
+}
+
+export interface TimelineVoiceSegment {
+  id: string;
+  start: number;
+  end: number;
+  text: string;
+  audioD: number;
+}
+
+export interface TimelineCaption {
+  text: string;
+  start: number;
+  end: number;
+}
+
+export interface TimelineMediaItem {
+  role: string;
+  kind: 'image' | 'audio' | 'video' | 'file';
+  file: string | null;
+  rel: string | null;
+  url: string | null;
+  overlay: boolean;
+  sceneId: string | null;
+}
+
+export interface TimelineSnapshot {
+  duration: number;
+  scenes: TimelineScene[];
+  voiceSegments: TimelineVoiceSegment[];
+  captions: TimelineCaption[];
+  audio: { voice: TimelineMediaItem | null; music: TimelineMediaItem | null };
+  media: TimelineMediaItem[];
+}
+
+function timelineNum(v: unknown): number {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/** 取编号最大的实例目录里的 user-plan.json；实例是渲染缓存，只读引用。 */
+function latestPlan(dir: string): Record<string, unknown> | null {
+  if (!fs.existsSync(dir)) return null;
+  const instances = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^instance-\d+$/.test(d.name))
+    .map((d) => ({ dir: d.name, seq: Number(/\d+/.exec(d.name)?.[0] ?? '0') }))
+    .sort((a, b) => b.seq - a.seq);
+  for (const { dir: d } of instances) {
+    const plan = readJsonSafe(path.join(dir, d, 'user-plan.json'));
+    if (plan) return plan;
+  }
+  return null;
+}
+
+export function projectTimeline(id: string): TimelineSnapshot {
+  const p = readProject(id);
+  if (!p) throw notFound('项目不存在');
+  const dir = projectDir(id);
+  const inputDir = path.join(dir, 'input');
+  const userJson = readJsonSafe(path.join(inputDir, 'user.json'));
+  const voiceJson = readJsonSafe(path.join(inputDir, 'voice.json'));
+  const plan = latestPlan(dir);
+
+  const scenesRaw = Array.isArray(userJson?.scenes) ? (userJson!.scenes as Record<string, unknown>[]) : [];
+  const captionsRaw = Array.isArray(userJson?.captions) ? (userJson!.captions as Record<string, unknown>[]) : [];
+  const voiceSegRaw = Array.isArray(voiceJson?.segments) ? (voiceJson!.segments as Record<string, unknown>[]) : [];
+
+  // 场景时间：优先最新实例 user-plan 的输出区间，回退配音分段 start+window。
+  const planSpans = new Map<string, { start: number; end: number; unitIds: string[] }>();
+  const planSpansRaw = Array.isArray(plan?.spans) ? (plan!.spans as Record<string, unknown>[]) : [];
+  for (const s of planSpansRaw) {
+    const sid = String(s.id ?? '');
+    if (!sid) continue;
+    planSpans.set(sid, {
+      start: timelineNum(s.outputStart),
+      end: timelineNum(s.outputEnd),
+      unitIds: Array.isArray(s.activeUnits) ? s.activeUnits.map(String) : [],
+    });
+  }
+
+  const voiceSegMap = new Map<string, { start: number; end: number; text: string; audioD: number }>();
+  const voiceSegments: TimelineVoiceSegment[] = voiceSegRaw.map((v) => {
+    const sid = String(v.id ?? '');
+    const start = timelineNum(v.start);
+    const seg: TimelineVoiceSegment = {
+      id: sid,
+      start,
+      end: start + timelineNum(v.window),
+      text: String(v.text ?? ''),
+      audioD: timelineNum(v.audio_d),
+    };
+    voiceSegMap.set(sid, seg);
+    return seg;
+  });
+
+  const scenes: TimelineScene[] = scenesRaw.map((s) => {
+    const sid = String(s.id ?? '');
+    const planSpan = planSpans.get(sid);
+    const vseg = voiceSegMap.get(sid);
+    const start = planSpan?.start ?? vseg?.start ?? 0;
+    const end = planSpan?.end ?? vseg?.end ?? start;
+    return {
+      id: sid,
+      title: String(s.title ?? sid),
+      start,
+      end: Math.max(end, start),
+      unitIds: planSpan?.unitIds ?? (sid ? [sid] : []),
+    };
+  });
+
+  const captions: TimelineCaption[] = captionsRaw
+    .map((c) => ({ text: String(c.text ?? ''), start: timelineNum(c.start), end: timelineNum(c.end) }))
+    .filter((c) => c.text && c.end > c.start);
+
+  const mediaRel = (file: string | null): string | null => {
+    if (!file) return null;
+    const abs = path.join(inputDir, file);
+    return fs.existsSync(abs) ? path.relative(ROOT, abs).split(path.sep).join('/') : null;
+  };
+  const mediaEntries = (userJson?.media ?? {}) as Record<string, Record<string, unknown>>;
+  const sceneIds = new Set(scenes.map((s) => s.id));
+  const buildMedia = (role: string, raw: Record<string, unknown> | undefined): TimelineMediaItem | null => {
+    if (!raw || typeof raw !== 'object') return null;
+    const file = raw.file ? String(raw.file) : null;
+    const rel = mediaRel(file);
+    return {
+      role,
+      kind: mediaType(file ?? ''),
+      file,
+      rel,
+      url: rel ? assetUrl(rel) : null,
+      overlay: role === 'presenter',
+      sceneId: sceneIds.has(role) ? role : null,
+    };
+  };
+
+  const voiceItem = buildMedia('voice', mediaEntries.voice);
+  const musicItem = buildMedia('music', mediaEntries.music);
+  const media: TimelineMediaItem[] = Object.entries(mediaEntries)
+    .filter(([role]) => role !== 'voice' && role !== 'music')
+    .map(([role, raw]) => buildMedia(role, raw))
+    .filter((m): m is TimelineMediaItem => Boolean(m));
+
+  let duration = timelineNum(userJson?.duration) || timelineNum(voiceJson?.duration_s);
+  const maxEnd = [
+    ...scenes.map((s) => s.end),
+    ...captions.map((c) => c.end),
+    ...voiceSegments.map((v) => v.end),
+  ].reduce((a, b) => Math.max(a, b), 0);
+  if (maxEnd > duration) duration = maxEnd;
+
+  return { duration, scenes, voiceSegments, captions, audio: { voice: voiceItem, music: musicItem }, media };
 }

@@ -7,6 +7,8 @@ export interface WorkItem extends Project {
   publish: ProjectPublish | null;
   publishReady: boolean;
   cover: { horizontal: string | null; vertical: string | null };
+  /** 成片抽帧封面（后端缓存在 studio/.cache/posters）。 */
+  posterUrl: string | null;
 }
 
 export function listWorks(): Promise<WorkItem[]> {

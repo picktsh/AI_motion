@@ -37,6 +37,8 @@ export const WHITELIST_DIRS: string[] = [
   'studio/templates',
   'studio/projects',
   'studio/assets',
+  // 面板自己抽的成片封面，只读回显，不开放写入
+  'studio/.cache',
 ];
 
 // 解析白名单内的相对路径；越界返回 null。存在性由调用方 stat 判断，区分 403 与 404。
